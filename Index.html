@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic LUTs Shop | Thomas Langa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            scroll-behavior: smooth;
+        }
+        .oswald { font-family: 'Oswald', sans-serif; }
+        
+        /* Custom Slider Styles */
+        .comparison-container {
+            position: relative;
+            aspect-ratio: 16/9;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 1rem;
+            cursor: ew-resize;
+            user-select: none;
+        }
+        .image-after {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: contrast(1.2) saturate(1.4) brightness(0.9) hue-rotate(-5deg);
+        }
+        .image-before {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: saturate(0.4) contrast(0.8) brightness(1.1) blur(0.5px);
+            clip-path: inset(0 50% 0 0);
+        }
+        .slider-handle {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background-color: white;
+            z-index: 20;
+            transform: translateX(-50%);
+        }
+        .slider-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(255,255,255,0.4);
+            border: 4px solid #000;
+        }
+
+        /* Modal Styles */
+        #paymentModal {
+            display: none;
+        }
+        #paymentModal.active {
+            display: flex;
+        }
+        
+        .method-btn.active {
+            background-color: white;
+            color: black;
+            border-color: white;
+        }
+        .method-content {
+            display: none;
+        }
+        .method-content.active {
+            display: block;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+</head>
+<body class="bg-[#0a0a0a]">
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 px-6 py-6 md:px-12 bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="oswald text-2xl font-bold tracking-tighter">FILM<span class="text-zinc-500">LUTs</span></h1>
+            <nav class="hidden md:flex gap-8 text-xs font-semibold uppercase tracking-widest">
+                <a href="#about" class="hover:text-zinc-400 transition-colors">Sobre</a>
+                <a href="#comparison" class="hover:text-zinc-400 transition-colors">Comparação</a>
+                <a href="#pricing" class="hover:text-zinc-400 transition-colors">Comprar</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&q=80&w=1920" class="w-full h-full object-cover brightness-[0.4]" alt="Background">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-6 max-w-4xl">
+            <div class="inline-block px-4 py-1 mb-6 border border-zinc-700 bg-black/30 backdrop-blur rounded-full text-[10px] uppercase font-bold tracking-[0.3em]">
+                Novo Lançamento 2024
+            </div>
+            <h1 class="oswald text-5xl md:text-8xl lg:text-9xl font-bold tracking-tighter leading-none mb-8">
+                CINEMATIC <br/>
+                <span class="text-zinc-400">FILM LOOKS</span>
+            </h1>
+            <p class="text-zinc-300 text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light leading-relaxed">
+                Dê aos seus vídeos a estética das grandes produções de Hollywood. 4 LUTs profissionais de alta qualidade inclusos.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="openModal()" class="px-8 py-4 bg-white text-black font-bold uppercase tracking-widest transition-all hover:bg-zinc-200 active:scale-95 text-sm">
+                    Comprar Agora — $8.00
+                </button>
+                <a href="#comparison" class="px-8 py-4 border border-white text-white font-bold uppercase tracking-widest transition-all hover:bg-white hover:text-black active:scale-95 text-sm inline-block">
+                    Ver Demo
+                </a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce opacity-50">
+            <span class="text-[10px] uppercase tracking-widest mb-2 font-bold text-white">Scroll</span>
+            <div class="w-px h-12 bg-white"></div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 px-6 bg-black">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="aspect-square overflow-hidden rounded-lg"><img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover grayscale-[0.5] hover:grayscale-0 hover:scale-110 transition-all duration-700"></div>
+                <div class="aspect-square overflow-hidden rounded-lg"><img src="https://images.unsplash.com/photo-1535016120720-40c646bebbbb?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover grayscale-[0.5] hover:grayscale-0 hover:scale-110 transition-all duration-700"></div>
+                <div class="aspect-square overflow-hidden rounded-lg"><img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover grayscale-[0.5] hover:grayscale-0 hover:scale-110 transition-all duration-700"></div>
+                <div class="aspect-square overflow-hidden rounded-lg"><img src="https://images.unsplash.com/photo-1500462859194-8111aa56f4d1?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover grayscale-[0.5] hover:grayscale-0 hover:scale-110 transition-all duration-700"></div>
+            </div>
+            
+            <div class="space-y-8">
+                <h2 class="oswald text-4xl font-bold uppercase leading-tight">PROJETADO PARA <br/><span class="text-zinc-600">PROFISSIONAIS</span></h2>
+                <p class="text-zinc-400 text-lg leading-relaxed">
+                    Este pack foi meticulosamente desenvolvido após meses de testes em produções reais. Cada LUT preserva tons de pele naturais enquanto adiciona a densidade das câmeras de cinema.
+                </p>
+                <ul class="space-y-4">
+                    <li class="flex items-center gap-4 text-zinc-300"><div class="w-2 h-2 bg-white rounded-full"></div><span class="text-sm font-semibold uppercase tracking-wide">4 LUTs Profissionais inclusos</span></li>
+                    <li class="flex items-center gap-4 text-zinc-300"><div class="w-2 h-2 bg-white rounded-full"></div><span class="text-sm font-semibold uppercase tracking-wide">Compatível com Premiere, FCPX, DaVinci</span></li>
+                    <li class="flex items-center gap-4 text-zinc-300"><div class="w-2 h-2 bg-white rounded-full"></div><span class="text-sm font-semibold uppercase tracking-wide">Download Instantâneo</span></li>
+                </ul>
+                <div class="pt-6 border-t border-zinc-800 flex items-center gap-8">
+                    <div>
+                        <div class="text-[10px] uppercase text-zinc-500 font-bold mb-1">Preço Único</div>
+                        <div class="oswald text-3xl font-bold text-white">$8.00</div>
+                    </div>
+                    <button onclick="openModal()" class="flex-grow px-8 py-4 bg-white text-black font-bold uppercase tracking-widest text-sm hover:bg-zinc-200 transition-all">Download Imediato</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Slider Section -->
+    <section id="comparison" class="py-24 px-6 bg-zinc-950">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <div class="inline-block px-4 py-1 mb-4 border border-teal-500/30 bg-teal-500/10 rounded-full text-[10px] uppercase font-bold tracking-[0.2em] text-teal-400">Poder das Cores</div>
+                <h2 class="oswald text-4xl md:text-5xl mb-4 font-bold uppercase tracking-tight">O ANTES E DEPOIS</h2>
+                <p class="text-zinc-500 max-w-xl mx-auto">Arraste para ver a transformação completa.</p>
+            </div>
+
+            <div class="comparison-container" id="sliderContainer">
+                <!-- After Image (Always bottom) -->
+                <div class="image-after" style="background-image: url('https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&q=80&w=1200');"></div>
+                <!-- Before Image (Clipped) -->
+                <div class="image-before" id="imageBefore" style="background-image: url('https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&q=80&w=1200');"></div>
+                <!-- Handle -->
+                <div class="slider-handle" id="sliderHandle">
+                    <div class="slider-circle">↔</div>
+                </div>
+
+                <!-- Labels -->
+                <div class="absolute top-6 left-6 bg-black/60 backdrop-blur-md border border-white/10 px-4 py-2 rounded-lg text-[10px] uppercase font-black tracking-widest text-zinc-300 pointer-events-none">RAW FOOTAGE</div>
+                <div class="absolute top-6 right-6 bg-teal-500/80 backdrop-blur-md border border-white/20 px-4 py-2 rounded-lg text-[10px] uppercase font-black tracking-widest text-white pointer-events-none">CINEMATIC GRADE</div>
+            </div>
+
+            <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-center">
+                    <div class="text-teal-400 font-bold mb-1">Contrast</div>
+                    <div class="text-[10px] text-zinc-500 uppercase font-bold tracking-tighter">Deep Shadows</div>
+                </div>
+                <div class="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-center">
+                    <div class="text-orange-400 font-bold mb-1">Skin Tones</div>
+                    <div class="text-[10px] text-zinc-500 uppercase font-bold tracking-tighter">Natural Glow</div>
+                </div>
+                <div class="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-center">
+                    <div class="text-blue-400 font-bold mb-1">Teal & Orange</div>
+                    <div class="text-[10px] text-zinc-500 uppercase font-bold tracking-tighter">Film Aesthetic</div>
+                </div>
+                <div class="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-center">
+                    <div class="text-purple-400 font-bold mb-1">Vibrance</div>
+                    <div class="text-[10px] text-zinc-500 uppercase font-bold tracking-tighter">Rich Colors</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-32 px-6 bg-zinc-900">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="bg-black border border-zinc-800 p-12 rounded-3xl relative overflow-hidden group">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+                <h3 class="oswald text-5xl mb-6 font-bold uppercase tracking-tight text-white">O Pack Completo</h3>
+                <p class="text-zinc-400 mb-10 text-lg">Comece a colorir suas edições como um profissional hoje mesmo.</p>
+                
+                <div class="text-7xl font-bold oswald mb-10 text-white">
+                    $8.00<span class="text-xl text-zinc-600 ml-2 uppercase tracking-widest font-sans">USD</span>
+                </div>
+                
+                <button onclick="openModal()" class="w-full md:w-auto md:min-w-[300px] px-12 py-5 bg-white text-black font-bold uppercase tracking-widest text-lg hover:bg-zinc-200 transition-all">
+                    Comprar Agora
+                </button>
+                
+                <div class="mt-12 flex justify-center gap-8 opacity-50">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="Paypal" class="h-6 filter invert">
+                    <div class="oswald font-bold flex items-center text-red-500 gap-1 text-xl">M-PESA</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-6 border-t border-zinc-900 bg-black text-center text-zinc-600 text-[10px] uppercase font-bold tracking-[0.2em]">
+        <div class="max-w-7xl mx-auto">
+            <p>© 2024 Thomas Langa. Todos os direitos reservados.</p>
+            <div class="mt-4 flex justify-center gap-8">
+                <a href="#" class="hover:text-white transition-colors">Instagram</a>
+                <a href="#" class="hover:text-white transition-colors">Youtube</a>
+                <a href="#" class="hover:text-white transition-colors">Privacidade</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="fixed inset-0 z-[100] items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-md" onclick="closeModal()"></div>
+        
+        <div class="relative w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-zinc-500 hover:text-white transition-colors text-2xl">✕</button>
+
+            <h2 class="oswald text-2xl mb-6 font-bold text-white">FINALIZAR COMPRA</h2>
+            
+            <div class="flex gap-4 mb-8">
+                <button id="pay-paypal-btn" onclick="switchMethod('paypal')" class="method-btn flex-1 py-3 rounded-lg border border-white bg-white text-black transition-all">
+                    PayPal
+                </button>
+                <button id="pay-mpesa-btn" onclick="switchMethod('mpesa')" class="method-btn flex-1 py-3 rounded-lg border border-zinc-800 text-zinc-500 transition-all">
+                    M-Pesa
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex justify-between items-center pb-4 border-zinc-800 border-b">
+                    <span class="text-zinc-400">Produto:</span>
+                    <span class="font-semibold text-white">4-Pack Cinematic LUTs</span>
+                </div>
+                <div class="flex justify-between items-center pb-4 border-zinc-800 border-b">
+                    <span class="text-zinc-400">Preço:</span>
+                    <span class="text-xl font-bold font-oswald text-white">$8.00 USD</span>
+                </div>
+
+                <!-- PayPal Content -->
+                <div id="paypal-content" class="method-content active">
+                    <div class="bg-zinc-800/50 p-6 rounded-xl border border-blue-500/20">
+                        <p class="text-sm text-zinc-300 mb-4">Envie o pagamento para o email abaixo:</p>
+                        <div class="flex items-center justify-between p-3 bg-black rounded border border-zinc-700">
+                            <code class="text-sm text-blue-400 font-mono">thomaslanga09@gmail.com</code>
+                            <button onclick="copyToClipboard('thomaslanga09@gmail.com')" class="text-[10px] uppercase font-bold text-white hover:underline transition-colors">Copiar</button>
+                        </div>
+                        <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=thomaslanga09@gmail.com&item_name=4-Pack%20Cinematic%20LUTs&amount=8.00&currency_code=USD" target="_blank" class="mt-4 block w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 text-center rounded-lg transition-colors uppercase tracking-widest text-sm">
+                            Ir para PayPal
+                        </a>
+                    </div>
+                </div>
+
+                <!-- M-Pesa Content -->
+                <div id="mpesa-content" class="method-content">
+                    <div class="bg-zinc-800/50 p-6 rounded-xl border border-red-500/20">
+                        <p class="text-sm text-zinc-300 mb-4">Realize a transferência M-Pesa para:</p>
+                        <div class="flex items-center justify-between p-3 bg-black rounded border border-zinc-700">
+                            <code class="text-xl text-red-500 font-bold font-mono tracking-widest">844632944</code>
+                            <button onclick="copyToClipboard('844632944')" class="text-[10px] uppercase font-bold text-white hover:underline transition-colors">Copiar</button>
+                        </div>
+                        <div class="mt-4 text-xs text-zinc-500 space-y-2">
+                            <p>1. Digite *150#</p>
+                            <p>2. Selecione Transferir Dinheiro</p>
+                            <p>3. Digite o número acima e valor ~550 MZN</p>
+                            <p>4. Guarde o comprovativo da transação.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-[10px] text-zinc-600 text-center uppercase tracking-widest font-bold">
+                    O link de download será enviado para seu email após a confirmação.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Slider Logic
+        const container = document.getElementById('sliderContainer');
+        const handle = document.getElementById('sliderHandle');
+        const beforeImg = document.getElementById('imageBefore');
+
+        function moveSlider(e) {
+            const rect = container.getBoundingClientRect();
+            let x = (e.pageX || e.touches[0].pageX) - rect.left - window.scrollX;
+            
+            if (x < 0) x = 0;
+            if (x > rect.width) x = rect.width;
+
+            let percentage = (x / rect.width) * 100;
+            
+            handle.style.left = percentage + '%';
+            beforeImg.style.clipPath = `inset(0 ${100 - percentage}% 0 0)`;
+        }
+
+        container.addEventListener('mousemove', moveSlider);
+        container.addEventListener('touchmove', moveSlider);
+
+        // Modal Logic
+        function openModal() {
+            document.getElementById('paymentModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Method Switching
+        function switchMethod(method) {
+            const paypalBtn = document.getElementById('pay-paypal-btn');
+            const mpesaBtn = document.getElementById('pay-mpesa-btn');
+            const paypalContent = document.getElementById('paypal-content');
+            const mpesaContent = document.getElementById('mpesa-content');
+
+            if (method === 'paypal') {
+                paypalBtn.classList.add('active');
+                mpesaBtn.classList.remove('active');
+                paypalContent.classList.add('active');
+                mpesaContent.classList.remove('active');
+                
+                paypalBtn.className = "method-btn flex-1 py-3 rounded-lg border border-white bg-white text-black transition-all active";
+                mpesaBtn.className = "method-btn flex-1 py-3 rounded-lg border border-zinc-800 text-zinc-500 transition-all";
+            } else {
+                mpesaBtn.classList.add('active');
+                paypalBtn.classList.remove('active');
+                mpesaContent.classList.add('active');
+                paypalContent.classList.remove('active');
+
+                mpesaBtn.className = "method-btn flex-1 py-3 rounded-lg border border-red-600 bg-red-600 text-white transition-all active";
+                paypalBtn.className = "method-btn flex-1 py-3 rounded-lg border border-zinc-800 text-zinc-500 transition-all";
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            alert('Copiado para a área de transferência!');
+        }
+    </script>
+</body>
+</html>
